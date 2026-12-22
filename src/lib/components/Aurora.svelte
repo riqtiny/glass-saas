@@ -10,11 +10,12 @@
 	those would become a Backdrop Root and every glass surface would only see itself.
 -->
 <script lang="ts">
+	// `d` is the drift duration in whole seconds: it doubles as the step count (see `drift`).
 	const BLOBS = [
-		{ x: '12%', y: '8%', size: '58vmax', c: 'var(--blob-1)', d: '46s', dx: '7vw', dy: '5vh' },
-		{ x: '82%', y: '14%', size: '46vmax', c: 'var(--blob-2)', d: '58s', dx: '-9vw', dy: '7vh' },
-		{ x: '68%', y: '78%', size: '52vmax', c: 'var(--blob-3)', d: '64s', dx: '-6vw', dy: '-8vh' },
-		{ x: '22%', y: '86%', size: '44vmax', c: 'var(--blob-4)', d: '52s', dx: '8vw', dy: '-6vh' }
+		{ x: '12%', y: '8%', size: '58vmax', c: 'var(--blob-1)', d: 46, dx: '7vw', dy: '5vh' },
+		{ x: '82%', y: '14%', size: '46vmax', c: 'var(--blob-2)', d: 58, dx: '-9vw', dy: '7vh' },
+		{ x: '68%', y: '78%', size: '52vmax', c: 'var(--blob-3)', d: 64, dx: '-6vw', dy: '-8vh' },
+		{ x: '22%', y: '86%', size: '44vmax', c: 'var(--blob-4)', d: 52, dx: '8vw', dy: '-6vh' }
 	] as const;
 </script>
 
@@ -26,7 +27,7 @@
 				style:--y={blob.y}
 				style:--size={blob.size}
 				style:--c={blob.c}
-				style:--dur={blob.d}
+				style:--d={blob.d}
 				style:--dx={blob.dx}
 				style:--dy={blob.dy}
 			></span>
@@ -71,15 +72,53 @@
 		filter: blur(60px);
 		opacity: var(--blob-opacity);
 		will-change: transform;
-		animation: drift var(--dur) ease-in-out infinite alternate;
+		/*
+		 * Every backdrop change re-runs the filter chain of every visible surface, so the drift
+		 * advances 10 times a second instead of on every display frame. At a few px/s over a
+		 * 60px blur, one step is a sub-pixel move — it looks continuous at a fraction of the cost.
+		 *
+		 * The keyframes cut the drift into 10 segments of d/10 seconds; d steps in each makes
+		 * every step exactly 100ms for every blob, so all four move on the same frame. Keep `d`
+		 * an integer and the segments equal, or the blobs drift out of phase and the
+		 * number of repaints goes back up.
+		 */
+		animation: drift calc(var(--d) * 1s) steps(var(--d)) infinite alternate;
 	}
 
+	/* ease-in-out, sampled every 10% — steps() takes the place of the easing function. */
 	@keyframes drift {
-		from {
-			transform: translate3d(0, 0, 0) scale(1);
+		0% {
+			transform: translate3d(calc(var(--dx) * 0), calc(var(--dy) * 0), 0) scale(1);
 		}
-		to {
-			transform: translate3d(var(--dx), var(--dy), 0) scale(1.18);
+		10% {
+			transform: translate3d(calc(var(--dx) * 0.02), calc(var(--dy) * 0.02), 0) scale(1.004);
+		}
+		20% {
+			transform: translate3d(calc(var(--dx) * 0.082), calc(var(--dy) * 0.082), 0) scale(1.015);
+		}
+		30% {
+			transform: translate3d(calc(var(--dx) * 0.187), calc(var(--dy) * 0.187), 0) scale(1.034);
+		}
+		40% {
+			transform: translate3d(calc(var(--dx) * 0.332), calc(var(--dy) * 0.332), 0) scale(1.06);
+		}
+		50% {
+			transform: translate3d(calc(var(--dx) * 0.5), calc(var(--dy) * 0.5), 0) scale(1.09);
+		}
+		60% {
+			transform: translate3d(calc(var(--dx) * 0.668), calc(var(--dy) * 0.668), 0) scale(1.12);
+		}
+		70% {
+			transform: translate3d(calc(var(--dx) * 0.813), calc(var(--dy) * 0.813), 0) scale(1.146);
+		}
+		80% {
+			transform: translate3d(calc(var(--dx) * 0.918), calc(var(--dy) * 0.918), 0) scale(1.165);
+		}
+		90% {
+			transform: translate3d(calc(var(--dx) * 0.98), calc(var(--dy) * 0.98), 0) scale(1.176);
+		}
+		100% {
+			transform: translate3d(calc(var(--dx) * 1), calc(var(--dy) * 1), 0) scale(1.18);
 		}
 	}
 

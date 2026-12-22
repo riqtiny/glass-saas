@@ -139,18 +139,20 @@ effect, not an afterthought:
 
 The expensive part is not the DOM. It is that `backdrop-filter` is re-evaluated on every frame
 the backdrop changes — three displacement samples per pixel, per surface, at device pixel
-ratio. Two escape hatches, both on **Settings → Appearance**:
+ratio. So the aurora drifts in 10 steps a second rather than on every display frame: each step
+is sub-pixel on a heavily blurred blob, so it still looks continuous, and the filters rest in
+between. (Scrolling still re-filters every frame.) Two escape hatches, both on **Settings → Appearance**:
 
 - **Ambient motion off** — freezes the aurora, so filters only recompute when something else
   moves. Also honours `prefers-reduced-motion`.
 - **Refraction off** — swaps the displacement filter for a plain `blur()` behind the same
-  tint. Roughly a tenth of the cost per surface.
+  tint. Roughly a third of the cost per surface.
 
 Engines without `backdrop-filter` fall through `@supports not` to a solid tint, so text stays
 readable either way.
 
-If you are running many surfaces on a weak GPU, remove `will-change: backdrop-filter` from
-`glass.css` and use the `chip` preset for anything repeated.
+If you add your own animation behind the glass, step it the same way — see `drift` in
+`Aurora.svelte`. One 60fps animation back there puts every visible surface back at 60fps.
 
 ---
 

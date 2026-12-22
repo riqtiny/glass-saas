@@ -105,7 +105,7 @@
 						<div class="row__text">
 							<span class="row__label">Refraction</span>
 							<span class="row__hint">
-								Off swaps the displacement filter for a plain blur. Roughly a tenth of the
+								Off swaps the displacement filter for a plain blur. Roughly a third of the
 								GPU cost per surface.
 							</span>
 						</div>
@@ -120,7 +120,7 @@
 						<div class="row__text">
 							<span class="row__label">Ambient motion</span>
 							<span class="row__hint">
-								The backdrop re-evaluates every filter chain on every frame. Freezing it
+								The backdrop re-evaluates every filter chain each time it moves. Freezing it
 								means the glass only recomputes when something else moves.
 							</span>
 						</div>

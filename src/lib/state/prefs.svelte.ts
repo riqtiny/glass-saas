@@ -3,7 +3,7 @@
  *
  * These three flags each disable a piece of the effect, which is the honest answer to
  * "this looks amazing but my laptop fan is spinning":
- *   motion  → freeze the animated backdrop, so the filter stops recomputing every frame
+ *   motion  → freeze the animated backdrop, so the filter stops recomputing while idle
  *   glass   → swap the refraction for a plain blur (the tint still keeps text readable)
  */
 

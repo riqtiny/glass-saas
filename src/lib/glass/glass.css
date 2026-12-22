@@ -28,10 +28,7 @@
 	/* A stacking context is what keeps the z-index:-10 filter host from escaping. */
 	contain: layout style paint;
 
-	/* The backdrop animates, so the filter chain is re-evaluated every frame anyway; pinning
-	   the layer means it is never rebuilt from scratch. Costs memory permanently — drop this
-	   line if you are running many surfaces on a low-end GPU. */
-	will-change: backdrop-filter;
+	/* No `will-change`: backdrop-filter already gets its own compositor layer. */
 }
 
 /* The filter host: invisible, non-interactive, behind the content. */
@@ -43,7 +40,6 @@
 	pointer-events: none;
 	opacity: 0;
 	z-index: -10;
-	transform: translateZ(0);
 }
 
 /* Grain — sits above the tint, below the content. Set --grain: 0 to disable. */
@@ -83,6 +79,13 @@
 	.glass-surface::after {
 		opacity: 0;
 	}
+}
+
+/* Settings → Appearance → Refraction off: a plain blur behind the same tint. The SVG filter
+   stays in the DOM, but an unreferenced filter is never evaluated. */
+[data-glass='off'] .glass-surface {
+	-webkit-backdrop-filter: blur(10px) var(--gw-finish, saturate(1.4));
+	backdrop-filter: blur(10px) var(--gw-finish, saturate(1.4));
 }
 
 @media (prefers-reduced-motion: reduce) {
